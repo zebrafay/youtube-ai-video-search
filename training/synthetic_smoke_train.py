@@ -9,6 +9,7 @@ from sentence_transformers.sentence_transformer.training_args import BatchSample
 
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 FIXTURE = Path("evaluation/fixtures/synthetic.json")
 OUTPUT = Path("models/synthetic-smoke")
 
@@ -69,7 +70,7 @@ def main():
     if not positives:
         raise RuntimeError("The training split contains no positive query/caption pairs")
 
-    model = SentenceTransformer(MODEL)
+    model = SentenceTransformer(MODEL, revision=REVISION)
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     trainer = create_trainer(model, positives, output)
@@ -78,6 +79,7 @@ def main():
 
     print(json.dumps({
         "baseModel": MODEL,
+        "baseRevision": REVISION,
         "trainingPairs": len(positives),
         "output": str(output),
         "data": dataset.get("name"),

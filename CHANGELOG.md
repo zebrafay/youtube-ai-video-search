@@ -10,6 +10,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 
 ### Added
 
+- Full-precision pretrained evaluation in the same runtime as fine-tuned checkpoints.
 - A keyword-retrieval evaluation harness and synthetic smoke-test fixture; no real-world benchmark is claimed.
 - A local pretrained semantic-model evaluation baseline using the same caption windows; no fine-tuning is claimed.
 - A reproducible local fine-tuning smoke test that saves a synthetic checkpoint; it is not a real retrieval benchmark.

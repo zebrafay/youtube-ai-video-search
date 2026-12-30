@@ -1,5 +1,7 @@
 import unittest
 
+import numpy as np
+
 from training.evaluate_finetuned import evaluate
 
 
@@ -26,6 +28,34 @@ class EvaluationValidationTests(unittest.TestCase):
         self.dataset["queries"][0]["split"] = "test"
         with self.assertRaisesRegex(RuntimeError, "same split"):
             evaluate(self.dataset, "test", None)
+
+    def test_pretrained_and_finetuned_use_same_ranking_and_record_model(self):
+        class FakeModel:
+            def encode(self, texts, normalize_embeddings):
+                self.assert_normalized = normalize_embeddings
+                if isinstance(texts, list):
+                    return np.array([[1.0, 0.0] for _ in texts])
+                return np.array([1.0, 0.0])
+
+        model = FakeModel()
+        pretrained = evaluate(
+            self.dataset, "train", model, system="pretrained",
+            model_name="base", revision="fixed-revision",
+        )
+        fine_tuned = evaluate(
+            self.dataset, "train", model, model_name="local-checkpoint",
+        )
+        self.assertEqual(pretrained["system"], "pretrained")
+        self.assertEqual(pretrained["model"], "base")
+        self.assertEqual(pretrained["revision"], "fixed-revision")
+        self.assertEqual(fine_tuned["system"], "fine-tuned")
+        self.assertEqual(fine_tuned["model"], "local-checkpoint")
+        self.assertIsNone(fine_tuned["revision"])
+        self.assertEqual(pretrained["runtime"], fine_tuned["runtime"])
+        self.assertEqual(pretrained["dtype"], fine_tuned["dtype"])
+        self.assertEqual(pretrained["recallAtK"], fine_tuned["recallAtK"])
+        self.assertEqual(pretrained["mrrAtK"], fine_tuned["mrrAtK"])
+        self.assertTrue(model.assert_normalized)
 
 
 if __name__ == "__main__":

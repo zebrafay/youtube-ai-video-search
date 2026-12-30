@@ -50,15 +50,21 @@ npm run evaluation:validate -- evaluation/fixtures/synthetic.json
 npm run evaluation:validate -- path/to/dataset.json --strict-rights
 ```
 
-Compare candidate systems on a frozen split:
+Compare candidate systems on a frozen split. Use the same Sentence Transformers
+runtime and float32 precision for both semantic models:
 
 ```sh
 npm run evaluation:compare -- path/to/dataset.json validation keyword
-npm run evaluation:compare -- path/to/dataset.json validation pretrained
+npm run evaluation:fine-tuned -- path/to/dataset.json validation sentence-transformers/all-MiniLM-L6-v2 --system pretrained --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
 npm run evaluation:fine-tuned -- path/to/dataset.json validation models/held-out-run
 ```
 
-The first run downloads and caches the quantized [Xenova ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of `sentence-transformers/all-MiniLM-L6-v2` from Hugging Face. Inference runs locally. The model revision and q8 precision are fixed in the script and included in its output. Check model and data licenses before use. This is a **pretrained baseline**, not a model fine-tuned by this project.
+The training script pins the same base-model revision shown above. The
+separate Node pretrained command downloads and caches the quantized
+[Xenova ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2), whose
+revision and q8 precision are fixed in the script. It is useful for deployment
+experiments but is not a controlled comparison with the float32 checkpoint.
+Inference runs locally. Check model and data licenses before use.
 
 Replace the fixture with rights-cleared, labeled data to measure actual performance. Review the [product evaluation plan](../docs/product/search-evaluation.md) before creating a real test set. Do not commit private or restricted video captions.
 

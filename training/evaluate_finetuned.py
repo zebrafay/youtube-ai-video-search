@@ -70,7 +70,7 @@ def caption_windows(cues):
     return windows
 
 
-def evaluate(dataset, split, model):
+def evaluate(dataset, split, model, *, system="fine-tuned", model_name=None, revision=None):
     if split not in SPLITS:
         raise ValueError(f"Unknown split: {split}")
     videos = validate_dataset(dataset)
@@ -114,8 +114,11 @@ def evaluate(dataset, split, model):
                 break
 
     return {
-        "system": "fine-tuned",
-        "model": str(model.model_card_data.get("base_model_name") or "fine-tuned-local"),
+        "system": system,
+        "model": model_name,
+        "revision": revision,
+        "runtime": "sentence-transformers",
+        "dtype": "float32",
         "dataset": dataset["name"],
         "split": split,
         "limit": 5,
@@ -134,6 +137,8 @@ def main():
     parser.add_argument("dataset")
     parser.add_argument("split", choices=["train", "validation", "test"])
     parser.add_argument("model")
+    parser.add_argument("--system", choices=["pretrained", "fine-tuned"], default="fine-tuned")
+    parser.add_argument("--revision", help="Model revision, when loading a Hub model")
     args = parser.parse_args()
 
     dataset_path = Path(args.dataset).resolve()
@@ -146,8 +151,11 @@ def main():
                 or not rights.get("source") or not rights.get("license")
                 or not rights.get("permittedUse")):
             raise RuntimeError("Fine-tuned evaluation requires complete verified rights provenance")
-    model = SentenceTransformer(args.model)
-    print(json.dumps(evaluate(dataset, args.split, model), indent=2))
+    model = SentenceTransformer(args.model, revision=args.revision).float()
+    print(json.dumps(evaluate(
+        dataset, args.split, model, system=args.system,
+        model_name=args.model, revision=args.revision,
+    ), indent=2))
 
 
 if __name__ == "__main__":
