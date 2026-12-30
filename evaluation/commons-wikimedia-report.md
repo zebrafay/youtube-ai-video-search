@@ -84,3 +84,12 @@ Do not reuse the Commons subtitles on the strength of the media labels alone.
 | Stinkbug Research At USDA | [Video](https://www.youtube.com/watch?v=0YJqWEwuQ3A) | [Media](https://commons.wikimedia.org/wiki/File:Stinkbug_Research_At_USDA_2013.webm) |
 | Frozen Non-Intact Product Drill-Sampling | [Video](https://www.youtube.com/watch?v=ihR1ZS8STZg) | [Media](https://commons.wikimedia.org/wiki/File:Frozen_Non-Intact_Product_Drill-Sampling.webm) |
 | Food Safety During Power Outages | [Video](https://www.youtube.com/watch?v=2vGAZ64T0uE) | [Media](https://commons.wikimedia.org/wiki/File:Food_Safety_During_Power_Outages.webm) |
+
+NASA's [Scientific Visualization Studio FAQ](https://science.nasa.gov/svs/svs-faq/)
+states that its content is public domain unless otherwise noted, while warning
+that some music is separately licensed. Its
+["Connect the Drops" page](https://science.nasa.gov/svs/connect-the-drops-with-nasa-data/)
+links a YouTube video and transcript but credits contractor personnel as producer
+and writer. The FAQ does not specifically identify the rights holder of that
+transcript or its timed captions. Confirm those rights and any third-party
+exceptions before using the captions as data.
