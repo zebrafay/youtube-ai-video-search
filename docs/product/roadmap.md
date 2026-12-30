@@ -14,12 +14,14 @@ Prioritize work by (1) user impact, (2) risk reduced, (3) effort for one person,
 | Next | **M2: Build an evaluation set** | Secure permitted content; label queries and relevant timestamp ranges; split by video; freeze test labels; evaluate the current keyword baseline. | Dataset provenance and license recorded, split and metrics reproducible, baseline report completed. Use the proposed sample targets in the [evaluation plan](search-evaluation.md), or document why fewer examples were available. |
 | Later | **M3: Evaluate semantic search** | Compare a suitable open pretrained embedding model with keyword search, then fine-tune only if data and compute allow. Measure quality, latency, model size, and cost. | Select a candidate only after the [predeclared comparison](search-evaluation.md); review rights, privacy, and performance. A pretrained model may win over fine-tuning. |
 | Later | **M4: Test a semantic-search release** | Integrate the selected approach behind a clearly labeled option if it passes the gate; run a small usability test. | Participants can complete core tasks; quality and performance tradeoffs are documented; rollback to keyword search is available. |
-| Explore | **M5: Expand discovery** | Research cross-video search, cited answers, or visual search based on observed demand. | Separate product brief, rights review, cost estimate, and evaluation plan approved before implementation. |
+| Later | **M5: Add accounts and saved features** | Choose infrastructure and implement Google and email sign-in plus a narrowly scoped saved feature. Preserve unauthenticated local search. | Authorization, account recovery, data retention, provider limits, and cross-user access tests reviewed before release. |
+| Later | **M6: Add operational controls** | Define and implement a minimal admin portal and privacy controls based on actual operational needs. | Privileged actions are authorized server-side, admin access is protected and audited, and privacy/storage behavior is documented and tested. |
+| Explore | **M7: Expand discovery** | Research cross-video search, cited answers, or visual search based on observed demand. | Separate product brief, rights review, cost estimate, and evaluation plan approved before implementation. |
 
 ## Explicitly deferred
 
 - Automatic caption extraction or downloading for videos the user cannot edit.
-- Broad account integrations, monetization, video downloading, and a Chrome Web Store release.
+- Account and admin functionality until its architecture, privacy, and authorization decisions are made; monetization, video downloading, and a Chrome Web Store release remain deferred.
 - Multimodal indexing and AI-generated answers until a user need and a testable quality bar exist.
 
 These are deferrals, not promises. Do not start a later milestone if an earlier gate reveals a fundamental usability, rights, or cost blocker.

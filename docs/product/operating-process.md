@@ -49,6 +49,8 @@ Add a row when a meaningful decision is made or revised. Dates below identify pl
 | 2026-12-30 | Use supplied timed captions for the initial experience. | Official caption download requires appropriate edit permissions. | Current implementation; setup feasibility unvalidated. | A permitted, usable alternative is identified. |
 | 2026-12-30 | Establish a keyword baseline before semantic search or fine-tuning. | Enables an honest comparison and a lower-complexity fallback. | Baseline implemented; no retrieval evaluation yet. | A reliable held-out comparison is available. |
 | 2026-12-30 | Plan with milestone gates rather than fixed dates. | Solo capacity and data availability are uncertain. | Planning choice; no delivery estimate. | Capacity and task estimates become reliable. |
+| 2026-12-30 | Plan Google and email sign-in, a restricted admin portal, and open-model fine-tuning. | Owner wants an end-to-end product and demonstrable model-training experience. | Scope selected; implementation and hosting provider not chosen. | Architecture, privacy, research, or cost evidence changes the plan. |
+| 2026-12-30 | Use short-lived branches and pull requests for normal changes. | Make the history and integration process reviewable. | Project convention; not yet enforced by repository rules. | The development workflow changes. |
 
 ## First backlog
 
