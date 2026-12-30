@@ -44,3 +44,7 @@ Caption text and searches are processed in the browser and are not sent to an ap
 - Build a licensed, timestamp-labeled evaluation dataset and compare this baseline with an open embedding model.
 - Fine-tune and evaluate the model on held-out videos before claiming improved semantic search.
 - Explore permitted ways for users to supply captions with less friction.
+
+## Product planning
+
+The [product workspace](docs/product/README.md) contains the product brief, roadmap, first-release requirements, experiment plan, and working process. Its targets and assumptions are proposals, not measured results.
