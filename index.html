@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="Search timed captions and jump to moments in a YouTube video.">
+    <title>Moment Search</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow"><span aria-hidden="true">▶</span> MOMENT SEARCH</p>
+        <h1>Find the moment,<br><em>not just the video.</em></h1>
+        <p>Search a video’s captions and jump straight to the part you need.</p>
+        <span class="badge">EARLY ACCESS · KEYWORD SEARCH</span>
+      </header>
+
+      <section class="card" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div><p class="step">01 / SET UP</p><h2 id="setup-title">Choose your video</h2></div>
+          <span class="icon" aria-hidden="true">↗</span>
+        </div>
+        <form id="search-form">
+          <label for="video-url">YouTube video link</label>
+          <input id="video-url" type="url" placeholder="https://youtube.com/watch?v=..." required>
+          <p class="hint">Paste a link, or send one from the Chrome extension.</p>
+
+          <div class="label-row"><label for="captions">Timed captions</label><span>VTT or SRT</span></div>
+          <textarea id="captions" rows="8" placeholder="Paste your .vtt or .srt captions here..." required></textarea>
+          <div class="upload-row">
+            <label class="upload" for="caption-file">↑ Upload a caption file</label>
+            <input id="caption-file" type="file" accept=".vtt,.srt,text/vtt,text/plain,application/x-subrip">
+            <span id="file-name"></span>
+          </div>
+          <p class="hint">Use captions you own or have permission to use. Captions stay in this browser.</p>
+
+          <div class="divider"></div>
+          <div class="section-heading">
+            <div><p class="step">02 / SEARCH</p><h2>What are you looking for?</h2></div>
+            <span class="icon" aria-hidden="true">⌕</span>
+          </div>
+          <label for="query">Search the transcript</label>
+          <input id="query" type="search" placeholder="e.g. gradient descent" required>
+          <button type="submit">Find moments <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="results-section" class="results" aria-labelledby="results-title" hidden>
+        <div class="section-heading">
+          <div><p class="step">03 / EXPLORE</p><h2 id="results-title">Matching moments</h2></div>
+          <span id="result-count" class="count"></span>
+        </div>
+        <div id="results"></div>
+      </section>
+
+      <footer>
+        <p>Built for curious minds. <span>Search is currently keyword-based, not AI-powered.</span></p>
+        <p>Not affiliated with YouTube.</p>
+      </footer>
+    </main>
+  </body>
+</html>

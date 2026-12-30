@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Moment Search",
+  "version": "0.1.0",
+  "description": "Open the current YouTube video in Moment Search.",
+  "permissions": ["activeTab", "storage"],
+  "action": {
+    "default_title": "Open in Moment Search",
+    "default_popup": "popup.html"
+  }
+}
