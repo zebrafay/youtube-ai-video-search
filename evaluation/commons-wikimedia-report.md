@@ -8,7 +8,7 @@ The corpus was removed from the current tree. Its version in Git history
 incorrectly records its rights as verified and contains three incorrect training
 ranges. Do not use it for training, evaluation, or redistribution while its
 rights and labels remain unresolved.
-It uses:
+It used:
 
 - 3 public-domain or US-government training videos.
 - 1 CC BY-SA 3.0 validation video.
@@ -70,3 +70,17 @@ and the original subtitle sources before marking these records verified.
 [DARPA's usage policy](https://www.darpa.mil/policies/usage-policy) also warns
 that third-party material may have separate rights. The implications for
 distributing a trained model require separate assessment.
+
+## Candidate sources for further review
+
+The following YouTube videos are attributed to USDA channels, and their Commons
+media pages label them as public-domain USDA employee works. These are leads,
+not rights-cleared dataset entries: production credits, embedded third-party
+material, and any separate caption rights have not been independently checked.
+Do not reuse the Commons subtitles on the strength of the media labels alone.
+
+| Candidate | YouTube | Commons media record |
+|---|---|---|
+| Stinkbug Research At USDA | [Video](https://www.youtube.com/watch?v=0YJqWEwuQ3A) | [Media](https://commons.wikimedia.org/wiki/File:Stinkbug_Research_At_USDA_2013.webm) |
+| Frozen Non-Intact Product Drill-Sampling | [Video](https://www.youtube.com/watch?v=ihR1ZS8STZg) | [Media](https://commons.wikimedia.org/wiki/File:Frozen_Non-Intact_Product_Drill-Sampling.webm) |
+| Food Safety During Power Outages | [Video](https://www.youtube.com/watch?v=2vGAZ64T0uE) | [Media](https://commons.wikimedia.org/wiki/File:Food_Safety_During_Power_Outages.webm) |
