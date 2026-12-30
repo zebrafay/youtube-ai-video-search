@@ -12,6 +12,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 
 ### Added
 
+- Local training metadata recording the dataset fingerprint, base-model revision, and training configuration.
 - Full-precision pretrained evaluation in the same runtime as fine-tuned checkpoints.
 - A keyword-retrieval evaluation harness and synthetic smoke-test fixture; no real-world benchmark is claimed.
 - A local pretrained semantic-model evaluation baseline using the same caption windows; no fine-tuning is claimed.

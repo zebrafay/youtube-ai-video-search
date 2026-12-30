@@ -1,5 +1,6 @@
 import json
 import argparse
+import hashlib
 from pathlib import Path
 
 from datasets import Dataset
@@ -17,6 +18,9 @@ MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 FIXTURE = Path("evaluation/fixtures/synthetic.json")
 OUTPUT = Path("models/synthetic-smoke")
+SEED = 42
+BATCH_SIZE = 2
+EPOCHS = 1
 
 
 def create_trainer(model, positives, output):
@@ -26,10 +30,11 @@ def create_trainer(model, positives, output):
     })
     training_args = SentenceTransformerTrainingArguments(
         output_dir=str(output),
-        per_device_train_batch_size=2,
+        per_device_train_batch_size=BATCH_SIZE,
         batch_sampler=BatchSamplers.NO_DUPLICATES,
-        num_train_epochs=1,
+        num_train_epochs=EPOCHS,
         warmup_steps=0,
+        seed=SEED,
         save_strategy="no",
         report_to="none",
     )
@@ -50,7 +55,8 @@ def main():
 
     dataset_path = Path(args.dataset_option or args.dataset or FIXTURE)
     resolved_dataset = dataset_path.resolve()
-    dataset = json.loads(dataset_path.read_text())
+    dataset_bytes = dataset_path.read_bytes()
+    dataset = json.loads(dataset_bytes)
     is_synthetic = (resolved_dataset == FIXTURE.resolve()
                     and dataset.get("name") == "synthetic-smoke-only")
     if not is_synthetic:
@@ -83,13 +89,21 @@ def main():
     trainer.train()
     model.save(str(output))
 
-    print(json.dumps({
+    metadata = {
+        "dataset": dataset["name"],
+        "datasetSha256": hashlib.sha256(dataset_bytes).hexdigest(),
         "baseModel": MODEL,
         "baseRevision": REVISION,
         "trainingPairs": len(positives),
-        "output": str(output),
-        "data": dataset.get("name"),
-    }, indent=2))
+        "trainingSplit": "train",
+        "loss": "MultipleNegativesRankingLoss",
+        "batchSampler": "NO_DUPLICATES",
+        "batchSize": BATCH_SIZE,
+        "epochs": EPOCHS,
+        "seed": SEED,
+    }
+    (output / "training-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    print(json.dumps({**metadata, "output": str(output)}, indent=2))
 
 
 if __name__ == "__main__":
