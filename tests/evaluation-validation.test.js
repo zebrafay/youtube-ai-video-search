@@ -66,3 +66,19 @@ test("comparison rejects malformed rights metadata before ranking", t => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /verified source, license, and permittedUse/);
 });
+
+test("validator reports metadata checks without claiming legal verification", t => {
+  const dir = mkdtempSync(join(tmpdir(), "evaluation-validator-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "dataset.json");
+  writeFileSync(path, JSON.stringify(validDataset()));
+  for (const strict of [false, true]) {
+    const args = ["evaluation/validate.js", path];
+    if (strict) args.push("--strict-rights");
+    const result = spawnSync(process.execPath, args, { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    const output = JSON.parse(result.stdout);
+    assert.equal(output.rightsMetadataValidated, strict);
+    assert.equal(Object.hasOwn(output, "rightsVerified"), false);
+  }
+});

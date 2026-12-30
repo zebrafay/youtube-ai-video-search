@@ -42,7 +42,7 @@ async function main() {
 
   console.log(JSON.stringify({
     name: dataset.name,
-    rightsVerified: strictRights,
+    rightsMetadataValidated: strictRights,
     videos: counts.videos,
     queries: counts.queries
   }, null, 2));

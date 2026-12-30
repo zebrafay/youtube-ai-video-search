@@ -54,6 +54,10 @@ npm run evaluation:validate -- evaluation/fixtures/synthetic.json
 npm run evaluation:validate -- path/to/dataset.json --strict-rights
 ```
 
+The JSON output's `rightsMetadataValidated` indicates whether the strict
+metadata check ran; it does not certify the underlying rights. This field
+replaces the misleading `rightsVerified` field.
+
 Compare candidate systems on a frozen split. Use the same Sentence Transformers
 runtime and float32 precision for both semantic models:
 
