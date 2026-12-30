@@ -35,6 +35,8 @@ The site is static and can be deployed from the repository root to a static host
 npm test
 ```
 
+See [retrieval evaluation](evaluation/README.md) for running the keyword baseline against a synthetic smoke-test dataset.
+
 ## Privacy and limitations
 
 Caption text and searches are processed in the browser and are not sent to an application backend. Opening a result takes the user to YouTube, which has its own privacy policies. This app is not affiliated with YouTube.

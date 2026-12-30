@@ -6,6 +6,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 
 ### Added
 
+- A keyword-retrieval evaluation harness and synthetic smoke-test fixture; no real-world benchmark is claimed.
 - Product brief, milestone roadmap, search requirements, evaluation plan, and product operating process.
 - Contribution and commit conventions, plus a pull request template.
 

@@ -72,7 +72,7 @@ export function searchCaptions(cues, query, limit = 10) {
     const tokens = words(text);
     const matched = terms.filter(term => tokens.includes(term)).length;
     const score = matched / terms.length;
-    return { start: cue.start, text, score, matched };
+    return { start: cue.start, end: Math.max(...window.map(item => item.end)), text, score, matched };
   }).filter(item => item.matched > 0);
   candidates.sort((a, b) => b.score - a.score || a.start - b.start);
   const results = [];
