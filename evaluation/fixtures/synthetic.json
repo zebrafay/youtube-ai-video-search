@@ -1,0 +1,37 @@
+{
+  "name": "synthetic-smoke-only",
+  "description": "Invented examples for testing the evaluation pipeline, not real videos or a benchmark.",
+  "videos": [
+    {
+      "id": "synthetic-train",
+      "split": "train",
+      "cues": [
+        { "start": 0, "end": 4, "text": "A sorting algorithm orders numbers." },
+        { "start": 20, "end": 24, "text": "A loop repeats a set of steps." }
+      ]
+    },
+    {
+      "id": "synthetic-validation",
+      "split": "validation",
+      "cues": [
+        { "start": 0, "end": 4, "text": "A variable stores a value." },
+        { "start": 20, "end": 24, "text": "A function groups reusable instructions." }
+      ]
+    },
+    {
+      "id": "synthetic-test",
+      "split": "test",
+      "cues": [
+        { "start": 0, "end": 4, "text": "A triangle has three sides." },
+        { "start": 20, "end": 24, "text": "A circle has a round boundary." }
+      ]
+    }
+  ],
+  "queries": [
+    { "id": "train-1", "videoId": "synthetic-train", "split": "train", "text": "sorting numbers", "relevantRanges": [{ "start": 0, "end": 4 }] },
+    { "id": "validation-1", "videoId": "synthetic-validation", "split": "validation", "text": "reusable function", "relevantRanges": [{ "start": 20, "end": 24 }] },
+    { "id": "validation-2", "videoId": "synthetic-validation", "split": "validation", "text": "where is the ocean", "relevantRanges": [] },
+    { "id": "test-1", "videoId": "synthetic-test", "split": "test", "text": "three sides", "relevantRanges": [{ "start": 0, "end": 4 }] },
+    { "id": "test-2", "videoId": "synthetic-test", "split": "test", "text": "how do rockets fly", "relevantRanges": [] }
+  ]
+}
