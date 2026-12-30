@@ -71,13 +71,16 @@ def caption_windows(cues):
 
 
 def evaluate(dataset, split, model):
+    if split not in SPLITS:
+        raise ValueError(f"Unknown split: {split}")
+    videos = validate_dataset(dataset)
+    if not any(query["split"] == split for query in dataset["queries"]):
+        raise ValueError(f"No queries in the {split} split.")
     answerable = 0
     hits = 0
     reciprocal_rank = 0
     no_answer = 0
     no_answer_with_results = 0
-    videos = validate_dataset(dataset)
-
     for query in dataset["queries"]:
         if query["split"] != split:
             continue
