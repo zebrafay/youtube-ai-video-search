@@ -28,6 +28,7 @@ test("ranks matching caption windows and ignores overlapping results", () => {
   ];
   const matches = searchCaptions(cues, "gradient descent");
   assert.equal(matches[0].start, 0);
+  assert.equal(matches[0].end, 6);
   assert.equal(matches[0].score, 1);
   assert.equal(matches[0].text, "We begin with gradient descent and optimization");
   assert.equal(matches[1].start, 20);
@@ -38,4 +39,12 @@ test("ranks matching caption windows and ignores overlapping results", () => {
 test("formats timestamps including hours", () => {
   assert.equal(formatTime(65.9), "1:05");
   assert.equal(formatTime(3723), "1:02:03");
+});
+
+test("includes the full time span when caption cues overlap", () => {
+  const cues = [
+    { start: 0, end: 9, text: "long explanation" },
+    { start: 3, end: 5, text: "short insert" }
+  ];
+  assert.equal(searchCaptions(cues, "long")[0].end, 9);
 });
