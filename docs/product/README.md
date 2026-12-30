@@ -9,6 +9,8 @@ This is the working product workspace for a solo builder practicing a product-te
 3. [Search MVP requirements](search-mvp.md): current behavior and the next release's requirements.
 4. [Search evaluation plan](search-evaluation.md): how to compare keyword, pretrained, and fine-tuned retrieval.
 5. [Product operating process](operating-process.md): discovery, weekly cadence, decision log, and next actions.
+6. [Product architecture proposal](product-architecture.md): accounts, admin access, privacy, and infrastructure tradeoffs.
+7. [Open-model training proposal](training-plan.md): a free-resource fine-tuning and evaluation path.
 
 ## Current snapshot
 

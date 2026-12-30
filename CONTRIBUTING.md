@@ -14,7 +14,19 @@ Follow the [setup instructions](README.md#run-locally). Run `npm test` for chang
 4. Record meaningful user-facing changes in [CHANGELOG.md](CHANGELOG.md) under **Unreleased**. Do not list every minor edit.
 5. When using a pull request, summarize the problem, solution, validation, and remaining risks. The [pull request template](.github/pull_request_template.md) provides a starting point.
 
-Use branches and pull requests when useful for review; direct commits may be appropriate for a solo project. Never claim a change is tested, deployed, or released without verifying it.
+Never claim a change is tested, deployed, or released without verifying it.
+
+## Branch and pull request workflow
+
+Keep `main` as the integration branch. Start each independently reviewable change on a short-lived branch from an up-to-date `main`, and open a pull request before merging. Use descriptive names such as `feat/google-login`, `fix/caption-parser`, or `docs/product-architecture`. Do not reuse one branch for unrelated features or commit directly to `main` as the normal workflow.
+
+1. Update `main` from the remote, then create the branch: `git switch -c docs/example`.
+2. Make focused commits that include related tests and documentation.
+3. Push the branch, open a pull request against `main`, and describe the changes and verification.
+4. Review the diff and relevant checks; address unresolved feedback and blockers before merging.
+5. After merging, update local `main` and delete the merged feature branch when it is no longer needed.
+
+These are project conventions, not currently enforced repository rules. A pull request or branch alone does not guarantee independent review or passing checks. Avoid committing secrets, private data, or model weights without explicit permission.
 
 ## Commit messages
 

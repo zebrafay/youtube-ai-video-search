@@ -8,6 +8,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 
 - Product brief, milestone roadmap, search requirements, evaluation plan, and product operating process.
 - Contribution and commit conventions, plus a pull request template.
+- Proposed account, admin, privacy, and open-model training architecture.
 
 ## Initial project baseline — 2026-12-30
 
