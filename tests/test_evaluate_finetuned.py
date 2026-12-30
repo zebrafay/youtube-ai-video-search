@@ -76,6 +76,30 @@ class EvaluationValidationTests(unittest.TestCase):
         self.assertEqual(pretrained["mrrAtK"], fine_tuned["mrrAtK"])
         self.assertTrue(model.assert_normalized)
 
+    def test_caption_embeddings_are_reused_for_queries_on_same_video(self):
+        class FakeModel:
+            def __init__(self):
+                self.caption_calls = 0
+                self.query_calls = 0
+
+            def encode(self, texts, normalize_embeddings):
+                if isinstance(texts, list):
+                    self.caption_calls += 1
+                    return np.array([[1.0, 0.0] for _ in texts])
+                self.query_calls += 1
+                return np.array([1.0, 0.0])
+
+        self.dataset["queries"].append({
+            "id": "second", "videoId": "train-video", "split": "train",
+            "text": "another", "relevantRanges": [{"start": 0, "end": 1}],
+        })
+        model = FakeModel()
+        result = evaluate(self.dataset, "train", model)
+        self.assertEqual(model.caption_calls, 1)
+        self.assertEqual(model.query_calls, 2)
+        self.assertEqual(result["answerableQueries"], 2)
+        self.assertEqual(result["recallAtK"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

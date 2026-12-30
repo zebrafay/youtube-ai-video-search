@@ -12,6 +12,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 
 ### Added
 
+- Reuse video embeddings across queries in each Python evaluation run.
 - Local training metadata recording the dataset fingerprint, base-model revision, and training configuration.
 - Multiple invented training pairs so the synthetic smoke run exercises contrastive negatives.
 - Full-precision pretrained evaluation in the same runtime as fine-tuned checkpoints.

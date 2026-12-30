@@ -103,13 +103,18 @@ def evaluate(dataset, split, model, *, system="fine-tuned", model_name=None, rev
     reciprocal_rank = 0
     no_answer = 0
     no_answer_with_results = 0
+    embeddings_by_video = {}
     for query in dataset["queries"]:
         if query["split"] != split:
             continue
-        windows = caption_windows(videos[query["videoId"]]["cues"])
-        window_vectors = model.encode([window["text"] for window in windows], normalize_embeddings=True)
+        video_id = query["videoId"]
+        if video_id not in embeddings_by_video:
+            windows = caption_windows(videos[video_id]["cues"])
+            window_vectors = model.encode([window["text"] for window in windows], normalize_embeddings=True)
+            embeddings_by_video[video_id] = (windows, np.asarray(window_vectors))
+        windows, window_vectors = embeddings_by_video[video_id]
         query_vector = model.encode(query["text"], normalize_embeddings=True)
-        scores = np.asarray(window_vectors) @ np.asarray(query_vector)
+        scores = window_vectors @ np.asarray(query_vector)
         ranked = sorted(
             ((windows[index]["start"], windows[index]["end"], float(scores[index]), index)
              for index in range(len(windows))),
