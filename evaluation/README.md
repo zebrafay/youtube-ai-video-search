@@ -78,7 +78,7 @@ Both systems use the same caption windows and near-duplicate suppression. The se
 
 These metrics alone do not measure user satisfaction or establish statistical significance. Freeze real test data and decision thresholds before final comparison. Use validation data while tuning, and report dataset provenance, counts, and limitations.
 
-## Rights-cleared Commons smoke corpus
+## Commons exploratory corpus
 
 The repository includes a 5-video Wikimedia Commons corpus and a
 [feasibility report](commons-wikimedia-report.md). Validate it with:
@@ -88,3 +88,5 @@ npm run evaluation:validate -- evaluation/fixtures/commons-wikimedia.json --stri
 ```
 
 The corpus is intentionally small and must not be reported as a statistically reliable retrieval benchmark.
+The previously reported run used incorrect training ranges and should not be used for model selection.
+Strict rights validation currently fails because source-video and subtitle rights must be checked separately before reuse.

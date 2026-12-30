@@ -2,7 +2,9 @@
 
 ## Scope
 
-This is a 5-video rights-cleared feasibility corpus, not a statistically reliable benchmark. It uses:
+This is a 5-video exploratory corpus, not a statistically reliable benchmark.
+Rights verification is being reviewed separately for the subtitles and source videos.
+It uses:
 
 - 3 public-domain or US-government training videos.
 - 1 CC BY-SA 3.0 validation video.
@@ -22,6 +24,10 @@ The comparison used the repository's shared 3-cue caption windows and 10-second 
 | Fine-tuned all-MiniLM-L6-v2 | 0.50 | 0.50 | 1.00 | 0.75 |
 
 The fine-tuned model used 21 positive query/caption pairs for one epoch. Training loss: 0.6878.
+**These results are historical and unreliable:** three training timestamp ranges
+were found to be incorrect after the run. The checkpoint was trained on those
+incorrect ranges, and the reported test labels have already been inspected.
+Do not use these numbers to select or release a model.
 
 ## Interpretation
 
@@ -33,4 +39,25 @@ The fine-tuned model used 21 positive query/caption pairs for one epoch. Trainin
 
 ## Rights
 
-Per-video source and license records are stored in the dataset. Attribution and share-alike obligations must be reviewed before redistribution or any derivative product. The corpus contains timed text derived from Wikimedia Commons media and does not include the underlying media files.
+Per-video source and license records are stored in the dataset. These records
+do not establish the rights to each subtitle. Attribution, subtitle licenses,
+and share-alike obligations require review. The corpus contains timed text
+derived from Wikimedia Commons media and does not include the underlying media files.
+
+The English TimedText pages list CC BY-SA 4.0 for unstructured text. Their
+histories identify contributors but do not always establish the original
+subtitle author or whether imported text has additional restrictions:
+
+| Video | TimedText page | Contributor evidence |
+|---|---|---|
+| How a Watch Works | [Subtitles](https://commons.wikimedia.org/wiki/TimedText:HowaWatchWork1949.ogv.en.srt) | [History](https://commons.wikimedia.org/w/index.php?title=TimedText:HowaWatchWork1949.ogv.en.srt&action=history): Morn |
+| Operation Cue | [Subtitles](https://commons.wikimedia.org/wiki/TimedText:Operation_Cue_(1955).ogv.en.srt) | [History](https://commons.wikimedia.org/w/index.php?title=TimedText:Operation_Cue_(1955).ogv.en.srt&action=history): Morn and Rei Da Tecnologia |
+| DARPA: The Formative Years | [Subtitles](https://commons.wikimedia.org/wiki/TimedText:01_The_Formative_Years_1958_-_1975_(DARPA_history).ogv.en.srt) | [History](https://commons.wikimedia.org/w/index.php?title=TimedText:01_The_Formative_Years_1958_-_1975_(DARPA_history).ogv.en.srt&action=history): Smallman12q uploaded the subtitles; original source unknown |
+| Mechanical computer | [Subtitles](https://commons.wikimedia.org/wiki/TimedText:1_of_4_-_Intro_%26_History_-_Introducing_a_100-year-old_mechanical_computer.webm.en.srt) | [History](https://commons.wikimedia.org/w/index.php?title=TimedText:1_of_4_-_Intro_%26_History_-_Introducing_a_100-year-old_mechanical_computer.webm.en.srt&action=history): Hammack |
+| Tears of Steel | [Subtitles](https://commons.wikimedia.org/wiki/TimedText:Tears_of_Steel_1080p.webm.en.srt) | [History](https://commons.wikimedia.org/w/index.php?title=TimedText:Tears_of_Steel_1080p.webm.en.srt&action=history): Morn; original source unknown |
+
+Review [Wikimedia's content licensing terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content)
+and the original subtitle sources before marking these records verified.
+[DARPA's usage policy](https://www.darpa.mil/policies/usage-policy) also warns
+that third-party material may have separate rights. The implications for
+distributing a trained model require separate assessment.
