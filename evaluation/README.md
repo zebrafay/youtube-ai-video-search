@@ -1,6 +1,6 @@
 # Retrieval evaluation
 
-This directory evaluates the existing keyword search on one video at a time. The included dataset is entirely invented and is for pipeline smoke tests only; its scores say nothing about real-world quality.
+This directory evaluates keyword search and a pretrained semantic model on one video at a time. The included dataset is entirely invented and is for pipeline smoke tests only; its scores say nothing about real-world quality.
 
 Run with Node.js:
 
@@ -8,12 +8,22 @@ Run with Node.js:
 node evaluation/keyword.js evaluation/fixtures/synthetic.json validation
 ```
 
+For the pretrained semantic baseline, install dependencies with `npm install`, then run:
+
+```sh
+node evaluation/semantic.js evaluation/fixtures/synthetic.json validation
+```
+
+The first run downloads and caches the quantized [Xenova ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of `sentence-transformers/all-MiniLM-L6-v2` from Hugging Face. Inference runs locally. The model revision and q8 precision are fixed in the script and included in its output. Check model and data licenses before use. This is a **pretrained baseline**, not a model fine-tuned by this project.
+
 Replace the fixture with rights-cleared, labeled data to measure actual performance. Review the [product evaluation plan](../docs/product/search-evaluation.md) before creating a real test set. Do not commit private or restricted video captions.
 
 ## Dataset format
 
 The JSON fixture documents the schema: each video has a unique ID, one split (`train`, `validation`, or `test`), and sorted timed cues; each query has a unique ID, references a video in the same split, and supplies zero or more relevant time ranges. An empty `relevantRanges` array indicates a no-answer query. The same video ID cannot occur in multiple splits; reviewers must also check for duplicate videos under different IDs.
 
-Keyword results use the application's actual search implementation. A result is relevant when its time window overlaps any labeled range for a **positive duration**; merely touching at a boundary does not count. The window ends at the last cue included in the result. The output reports answerable-query Recall@5 and MRR@5, separately from the no-answer result rate. Null means that group has no queries, not a score of zero.
+Keyword results use the application's actual search implementation. A result is relevant when its time window overlaps any labeled range for a **positive duration**; merely touching at a boundary does not count. The window ends at the latest end time of its included cues. The output reports answerable-query Recall@5 and MRR@5, separately from the no-answer result rate. Null means that group has no queries, not a score of zero.
+
+Both systems use the same caption windows and near-duplicate suppression. The semantic baseline always returns its highest-scoring windows and has no abstention threshold, so it may return results for no-answer queries. The q8 ONNX conversion may differ from a full-precision model; record this when comparing future fine-tuned checkpoints.
 
 These metrics alone do not measure user satisfaction or establish statistical significance. Freeze real test data and decision thresholds before final comparison. Use validation data while tuning, and report dataset provenance, counts, and limitations.
