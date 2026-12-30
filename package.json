@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "training:smoke": ".venv/bin/python training/synthetic_smoke_train.py"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.4.0"

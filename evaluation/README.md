@@ -14,6 +14,16 @@ For the pretrained semantic baseline, install dependencies with `npm install`, t
 node evaluation/semantic.js evaluation/fixtures/synthetic.json validation
 ```
 
+For a local fine-tuning smoke test on the invented fixture:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-training.txt
+npm run training:smoke
+```
+
+This writes a tiny checkpoint to `models/synthetic-smoke/`. It is not a quality result and must not be reported as a trained video-moment retriever. A future real run requires rights-cleared positive pairs, held-out data, and frozen evaluation labels.
+
 The first run downloads and caches the quantized [Xenova ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of `sentence-transformers/all-MiniLM-L6-v2` from Hugging Face. Inference runs locally. The model revision and q8 precision are fixed in the script and included in its output. Check model and data licenses before use. This is a **pretrained baseline**, not a model fine-tuned by this project.
 
 Replace the fixture with rights-cleared, labeled data to measure actual performance. Review the [product evaluation plan](../docs/product/search-evaluation.md) before creating a real test set. Do not commit private or restricted video captions.
