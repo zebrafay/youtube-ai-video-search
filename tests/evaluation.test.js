@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateRankings, validateDataset } from "../evaluation/metrics.js";
-import { rankKeyword, rankSemantic } from "../evaluation/compare.js";
+import { isSyntheticFixture, rankKeyword, rankSemantic } from "../evaluation/compare.js";
 
 function dataset() {
   return {
@@ -58,4 +58,12 @@ test("keyword and semantic runners produce ranked maps", async () => {
   assert.ok(semantic instanceof Map);
   assert.equal(semantic.get("q1").length, 1);
   assert.equal(semantic.get("q2").length, 1);
+});
+
+test("synthetic comparison bypass is limited to the canonical fixture", () => {
+  const data = dataset();
+  data.name = "synthetic-smoke-only";
+  assert.equal(isSyntheticFixture("evaluation/fixtures/synthetic.json", data), true);
+  assert.equal(isSyntheticFixture(new URL("../evaluation/fixtures/synthetic.json", import.meta.url).pathname, data), true);
+  assert.equal(isSyntheticFixture("/tmp/synthetic.json", data), false);
 });

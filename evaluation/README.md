@@ -64,6 +64,12 @@ Replace the fixture with rights-cleared, labeled data to measure actual performa
 
 ## Dataset format
 
+To build a dataset from local VTT/SRT files, use
+[`evaluation:import`](../README.md#import-local-evaluation-captions). It requires
+source, license, permitted-use provenance and a local JSON file of explicit
+queries and labels. It never downloads media or verifies permission; imported
+rights remain `unverified` until independently reviewed.
+
 The JSON fixture documents the schema: each video has a unique ID, one split (`train`, `validation`, or `test`), and sorted timed cues; each query has a unique ID, references a video in the same split, and supplies zero or more relevant time ranges. An empty `relevantRanges` array indicates a no-answer query. The same video ID cannot occur in multiple splits; reviewers must also check for duplicate videos under different IDs.
 
 Keyword results use the application's actual search implementation. A result is relevant when its time window overlaps any labeled range for a **positive duration**; merely touching at a boundary does not count. The window ends at the latest end time of its included cues. The output reports answerable-query Recall@5 and MRR@5, separately from the no-answer result rate. Null means that group has no queries, not a score of zero.

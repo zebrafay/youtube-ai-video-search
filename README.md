@@ -37,6 +37,58 @@ npm test
 
 See [retrieval evaluation](evaluation/README.md) for running the keyword baseline against a synthetic smoke-test dataset.
 
+## Import local evaluation captions
+
+Import VTT/SRT files you are authorized to use with explicit provenance and manually
+labeled queries:
+
+```sh
+npm run evaluation:import -- path/to/lesson.vtt path/to/second.srt \
+  --source "Named rights-holder" --license "Exact license or written permission" \
+  --permitted-use "Evaluation only" --queries path/to/queries.json \
+  --split validation --name local-evaluation --output path/to/dataset.json
+npm run test:import-captions
+```
+
+`--queries` is a local JSON file containing an array in this format:
+
+```json
+[
+  {
+    "id": "lesson-q1",
+    "videoId": "lesson",
+    "split": "validation",
+    "text": "Where is the introduction?",
+    "relevantRanges": [{ "start": 0, "end": 5 }]
+  },
+  {
+    "id": "second-q1",
+    "videoId": "second",
+    "split": "validation",
+    "text": "A topic not covered",
+    "relevantRanges": []
+  }
+]
+```
+
+Video IDs are file basenames without extensions and must be unique. Every imported
+video needs at least one supplied query; query IDs must be unique and splits must
+match `--split` (default: `validation`). Label times are seconds; explicitly use
+`[]` for a no-answer query. The importer validates the evaluation schema and
+reuses the application's caption parser; it does not invent queries or labels.
+Invalid/empty caption files are rejected if no valid cues remain.
+
+`--source`, `--license`, `--permitted-use`, and `--queries` are mandatory.
+Only local files are read: no remote media or captions are fetched, and no rights
+are assumed. Provenance is recorded with `rights.status: "unverified"`; independently
+verify permission and scope before training or benchmarking. Do not commit private
+or restricted captions. Output goes to stdout unless `--output` is supplied
+(existing files are never overwritten). For clean JSON redirection, use
+`node evaluation/import-captions.js` directly or `npm run --silent evaluation:import`.
+Each import uses one split; a full dataset still needs separately held-out videos
+and queries in all three splits, plus verified rights, to pass
+`evaluation:validate --strict-rights`.
+
 ## Privacy and limitations
 
 Caption text and searches are processed in the browser and are not sent to an application backend. Opening a result takes the user to YouTube, which has its own privacy policies. This app is not affiliated with YouTube.

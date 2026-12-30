@@ -6,6 +6,54 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 
 
+FIXTURE = Path(__file__).resolve().parent.parent / "evaluation" / "fixtures" / "synthetic.json"
+SPLITS = {"train", "validation", "test"}
+
+
+def validate_dataset(dataset):
+    if not isinstance(dataset.get("videos"), list) or not isinstance(dataset.get("queries"), list):
+        raise RuntimeError("Dataset must contain videos and queries arrays")
+    videos = {}
+    for video in dataset["videos"]:
+        video_id = video.get("id")
+        if not isinstance(video_id, str) or not video_id or video_id in videos:
+            raise RuntimeError("Each video must have a unique nonempty ID")
+        if video.get("split") not in SPLITS or not isinstance(video.get("cues"), list) or not video["cues"]:
+            raise RuntimeError("Each video must have a valid split and nonempty cues")
+        previous_start = -1
+        for cue in video["cues"]:
+            start = cue.get("start")
+            end = cue.get("end")
+            text = cue.get("text")
+            if (not isinstance(start, (int, float)) or not isinstance(end, (int, float))
+                    or start < previous_start or end <= start
+                    or not isinstance(text, str) or not text.strip()):
+                raise RuntimeError("Video cues must be valid, sorted, and nonempty")
+            previous_start = start
+        videos[video_id] = video
+
+    query_ids = set()
+    for query in dataset["queries"]:
+        query_id = query.get("id")
+        if not isinstance(query_id, str) or not query_id or query_id in query_ids:
+            raise RuntimeError("Each query must have a unique nonempty ID")
+        query_ids.add(query_id)
+        video = videos.get(query.get("videoId"))
+        if (not video or query.get("split") not in SPLITS
+                or video["split"] != query["split"]):
+            raise RuntimeError("Each query must reference a video in the same split")
+        ranges = query.get("relevantRanges")
+        if not isinstance(ranges, list):
+            raise RuntimeError("Each query must include relevantRanges")
+        for label in ranges:
+            if (not isinstance(label, dict)
+                    or not isinstance(label.get("start"), (int, float))
+                    or not isinstance(label.get("end"), (int, float))
+                    or label["start"] < 0 or label["end"] <= label["start"]):
+                raise RuntimeError("Relevant ranges must be valid positive durations")
+    return videos
+
+
 def caption_windows(cues):
     windows = []
     for index, cue in enumerate(cues):
@@ -28,7 +76,7 @@ def evaluate(dataset, split, model):
     reciprocal_rank = 0
     no_answer = 0
     no_answer_with_results = 0
-    videos = {video["id"]: video for video in dataset["videos"]}
+    videos = validate_dataset(dataset)
 
     for query in dataset["queries"]:
         if query["split"] != split:
@@ -85,11 +133,16 @@ def main():
     parser.add_argument("model")
     args = parser.parse_args()
 
-    dataset = json.loads(Path(args.dataset).read_text())
-    rights = dataset.get("rights")
-    if dataset.get("name") != "synthetic-smoke-only":
-        if not rights or rights.get("status") != "verified":
-            raise RuntimeError("Fine-tuned evaluation requires verified rights provenance")
+    dataset_path = Path(args.dataset).resolve()
+    dataset = json.loads(dataset_path.read_text())
+    is_synthetic_fixture = (dataset_path == FIXTURE
+                            and dataset.get("name") == "synthetic-smoke-only")
+    if not is_synthetic_fixture:
+        rights = dataset.get("rights")
+        if (not rights or rights.get("status") != "verified"
+                or not rights.get("source") or not rights.get("license")
+                or not rights.get("permittedUse")):
+            raise RuntimeError("Fine-tuned evaluation requires complete verified rights provenance")
     model = SentenceTransformer(args.model)
     print(json.dumps(evaluate(dataset, args.split, model), indent=2))
 

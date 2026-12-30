@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "test:import-captions": "node --test tests/import-captions.test.js",
+    "evaluation:import": "node evaluation/import-captions.js",
     "evaluation:validate": "node evaluation/validate.js",
     "evaluation:compare": "node evaluation/compare.js",
     "training:smoke": ".venv/bin/python training/synthetic_smoke_train.py",

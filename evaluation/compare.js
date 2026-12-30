@@ -37,6 +37,12 @@ export async function rankSemantic(dataset, split, embed) {
   return rankings;
 }
 
+export function isSyntheticFixture(path, dataset) {
+  const fixture = new URL("./fixtures/synthetic.json", import.meta.url);
+  return pathToFileURL(path).href === fixture.href
+    && dataset.name === "synthetic-smoke-only";
+}
+
 async function main() {
   const [path, split, system, modelPath] = process.argv.slice(2);
   if (!path || !split || !["train", "validation", "test"].includes(split)
@@ -45,7 +51,7 @@ async function main() {
   }
 
   const dataset = JSON.parse(await readFile(path, "utf8"));
-  if (dataset.name !== "synthetic-smoke-only") {
+  if (!isSyntheticFixture(path, dataset)) {
     const rights = dataset.rights;
     if (!rights || rights.status !== "verified"
       || !rights.source || !rights.license || !rights.permittedUse) {
