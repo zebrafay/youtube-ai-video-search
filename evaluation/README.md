@@ -77,3 +77,14 @@ Keyword results use the application's actual search implementation. A result is 
 Both systems use the same caption windows and near-duplicate suppression. The semantic baseline always returns its highest-scoring windows and has no abstention threshold, so it may return results for no-answer queries. The q8 ONNX conversion may differ from a full-precision model; record this when comparing future fine-tuned checkpoints.
 
 These metrics alone do not measure user satisfaction or establish statistical significance. Freeze real test data and decision thresholds before final comparison. Use validation data while tuning, and report dataset provenance, counts, and limitations.
+
+## Rights-cleared Commons smoke corpus
+
+The repository includes a 5-video Wikimedia Commons corpus and a
+[feasibility report](commons-wikimedia-report.md). Validate it with:
+
+```sh
+npm run evaluation:validate -- evaluation/fixtures/commons-wikimedia.json --strict-rights
+```
+
+The corpus is intentionally small and must not be reported as a statistically reliable retrieval benchmark.
