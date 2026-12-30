@@ -2,14 +2,37 @@ import json
 import argparse
 from pathlib import Path
 
-from sentence_transformers import SentenceTransformer, InputExample
+from datasets import Dataset
+from sentence_transformers import SentenceTransformer, SentenceTransformerTrainer, SentenceTransformerTrainingArguments
 from sentence_transformers.sentence_transformer import losses
-from torch.utils.data import DataLoader
+from sentence_transformers.sentence_transformer.training_args import BatchSamplers
 
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 FIXTURE = Path("evaluation/fixtures/synthetic.json")
 OUTPUT = Path("models/synthetic-smoke")
+
+
+def create_trainer(model, positives, output):
+    train_dataset = Dataset.from_dict({
+        "anchor": [query for query, _ in positives],
+        "positive": [caption for _, caption in positives],
+    })
+    training_args = SentenceTransformerTrainingArguments(
+        output_dir=str(output),
+        per_device_train_batch_size=2,
+        batch_sampler=BatchSamplers.NO_DUPLICATES,
+        num_train_epochs=1,
+        warmup_steps=0,
+        save_strategy="no",
+        report_to="none",
+    )
+    return SentenceTransformerTrainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_dataset,
+        loss=losses.MultipleNegativesRankingLoss(model),
+    )
 
 
 def main():
@@ -41,24 +64,17 @@ def main():
             for relevant in query["relevantRanges"]:
                 for cue in video["cues"]:
                     if cue["start"] < relevant["end"] and relevant["start"] < cue["end"]:
-                        positives.append(InputExample(texts=[query["text"], cue["text"]]))
+                        positives.append((query["text"], cue["text"]))
 
     if not positives:
         raise RuntimeError("The training split contains no positive query/caption pairs")
 
     model = SentenceTransformer(MODEL)
-    loader = DataLoader(positives, shuffle=True, batch_size=2)
-    loss = losses.MultipleNegativesRankingLoss(model)
-
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    model.fit(
-        train_objectives=[(loader, loss)],
-        epochs=1,
-        warmup_steps=0,
-        output_path=str(output),
-        show_progress_bar=True,
-    )
+    trainer = create_trainer(model, positives, output)
+    trainer.train()
+    model.save(str(output))
 
     print(json.dumps({
         "baseModel": MODEL,

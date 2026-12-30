@@ -22,7 +22,7 @@ python3 -m venv .venv
 npm run training:smoke
 ```
 
-This writes a tiny checkpoint to `models/synthetic-smoke/`. It is not a quality result and must not be reported as a trained video-moment retriever. A future real run requires rights-cleared positive pairs, held-out data, and frozen evaluation labels.
+This writes a checkpoint to `models/synthetic-smoke/`. The fixture contains one training pair, so its contrastive loss has no negatives and does not demonstrate learning. It is not a quality result. A future real run requires rights-cleared positive pairs, held-out data, and frozen evaluation labels.
 
 Real datasets must include top-level rights provenance:
 

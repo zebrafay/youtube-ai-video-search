@@ -36,8 +36,9 @@ Do not use these numbers to select or release a model.
 - Keyword search achieved the strongest observed MRR@5.
 - The fine-tuned and pretrained models tied at the held-out test point.
 - These results do not establish that fine-tuning improves semantic retrieval.
-- The training loader may place multiple positives for the same query in one
-  contrastive batch, incorrectly treating them as negatives. The pretrained
+- The original training loader could place multiple positives for the same query
+  in one contrastive batch, incorrectly treating them as negatives. The current
+  training code uses duplicate-free batches. The pretrained
   evaluator also uses a quantized ONNX model, while the fine-tuned evaluator
   uses a full-precision PyTorch model; this confounds the comparison.
 

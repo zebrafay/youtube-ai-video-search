@@ -4,6 +4,10 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 
 ## Unreleased
 
+### Fixed
+
+- Avoid treating identical queries or captions as in-batch negatives during contrastive fine-tuning.
+
 ### Added
 
 - A keyword-retrieval evaluation harness and synthetic smoke-test fixture; no real-world benchmark is claimed.
