@@ -86,12 +86,11 @@ These metrics alone do not measure user satisfaction or establish statistical si
 
 ## Commons exploratory corpus
 
-The repository includes an exploratory 5-video Wikimedia Commons corpus and a
-[feasibility report](commons-wikimedia-report.md).
-
-**Do not use the committed corpus for training, evaluation, or redistribution.**
-Its recorded verified status is incorrect: the source-video and subtitle rights
-have not been independently established. Three training ranges are also
-incorrect. Strict rights validation checks the recorded metadata, not legal
-permission, and can therefore accept that incorrect status. The previously
-reported results are unreliable and must not be used for model selection.
+An exploratory 5-video Wikimedia Commons corpus was removed from the current
+tree because its source-video and subtitle rights have not been independently
+established. It remains in Git history, where its verified status is incorrect
+and three training ranges are wrong. Do not use that historical corpus for
+training, evaluation, or redistribution. Strict rights validation checks
+recorded metadata, not legal permission, and can accept an incorrect status.
+The [historical report](commons-wikimedia-report.md) is not reliable for model
+selection.

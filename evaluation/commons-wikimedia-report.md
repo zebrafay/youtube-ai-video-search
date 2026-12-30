@@ -4,9 +4,10 @@
 
 This is a 5-video exploratory corpus, not a statistically reliable benchmark.
 Rights verification is being reviewed separately for the subtitles and source videos.
-The committed corpus incorrectly records its rights as verified and contains
-three incorrect training ranges. Do not use it for training, evaluation, or
-redistribution while its rights and labels remain unresolved.
+The corpus was removed from the current tree. Its version in Git history
+incorrectly records its rights as verified and contains three incorrect training
+ranges. Do not use it for training, evaluation, or redistribution while its
+rights and labels remain unresolved.
 It uses:
 
 - 3 public-domain or US-government training videos.
@@ -14,7 +15,7 @@ It uses:
 - 1 CC BY 3.0 test video.
 - 10 manually labeled queries, with 6 training, 2 validation, and 2 test queries.
 
-The corpus and rights records are in [commons-wikimedia.json](fixtures/commons-wikimedia.json).
+The historical corpus and rights records remain in Git history.
 
 ## Systems
 
