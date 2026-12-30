@@ -24,6 +24,32 @@ npm run training:smoke
 
 This writes a tiny checkpoint to `models/synthetic-smoke/`. It is not a quality result and must not be reported as a trained video-moment retriever. A future real run requires rights-cleared positive pairs, held-out data, and frozen evaluation labels.
 
+Real datasets must include top-level rights provenance:
+
+```json
+{
+  "rights": {
+    "status": "verified",
+    "source": "Named creator or rights-holder",
+    "license": "Exact license or written permission",
+    "permittedUse": "Training and evaluation scope"
+  }
+}
+```
+
+The fine-tuning command accepts a rights-cleared dataset and a local output directory:
+
+```sh
+npm run training:fit -- --dataset path/to/dataset.json --output models/held-out-run
+```
+
+Before training or benchmarking, validate the dataset:
+
+```sh
+npm run evaluation:validate -- evaluation/fixtures/synthetic.json
+npm run evaluation:validate -- path/to/dataset.json --strict-rights
+```
+
 The first run downloads and caches the quantized [Xenova ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of `sentence-transformers/all-MiniLM-L6-v2` from Hugging Face. Inference runs locally. The model revision and q8 precision are fixed in the script and included in its output. Check model and data licenses before use. This is a **pretrained baseline**, not a model fine-tuned by this project.
 
 Replace the fixture with rights-cleared, labeled data to measure actual performance. Review the [product evaluation plan](../docs/product/search-evaluation.md) before creating a real test set. Do not commit private or restricted video captions.

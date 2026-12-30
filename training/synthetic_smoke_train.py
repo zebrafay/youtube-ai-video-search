@@ -1,4 +1,5 @@
 import json
+import argparse
 from pathlib import Path
 
 from sentence_transformers import SentenceTransformer, InputExample
@@ -12,19 +13,32 @@ OUTPUT = Path("models/synthetic-smoke")
 
 
 def main():
-    dataset = json.loads(FIXTURE.read_text())
+    parser = argparse.ArgumentParser(description="Fine-tune all-MiniLM on query/caption positives")
+    parser.add_argument("dataset", nargs="?", default=str(FIXTURE))
+    parser.add_argument("--output", default=str(OUTPUT))
+    args = parser.parse_args()
+
+    dataset_path = Path(args.dataset)
+    dataset = json.loads(dataset_path.read_text())
+    is_synthetic = dataset.get("name") == "synthetic-smoke-only"
+    if not is_synthetic:
+        rights = dataset.get("rights")
+        if not isinstance(rights, dict) or rights.get("status") != "verified":
+            raise RuntimeError("Real training data must have verified rights provenance")
+        if not rights.get("license") or not rights.get("source") or not rights.get("permittedUse"):
+            raise RuntimeError("Rights provenance must include source, license, and permittedUse")
+
     positives = []
     for video in dataset["videos"]:
         if video["split"] != "train":
             continue
-        cue_by_start = {cue["start"]: cue for cue in video["cues"]}
         for query in dataset["queries"]:
             if query["split"] != "train" or query["videoId"] != video["id"]:
                 continue
             for relevant in query["relevantRanges"]:
-                cue = cue_by_start.get(relevant["start"])
-                if cue:
-                    positives.append(InputExample(texts=[query["text"], cue["text"]]))
+                for cue in video["cues"]:
+                    if cue["start"] < relevant["end"] and relevant["start"] < cue["end"]:
+                        positives.append(InputExample(texts=[query["text"], cue["text"]]))
 
     if not positives:
         raise RuntimeError("The training split contains no positive query/caption pairs")
@@ -33,20 +47,21 @@ def main():
     loader = DataLoader(positives, shuffle=True, batch_size=2)
     loss = losses.MultipleNegativesRankingLoss(model)
 
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=True)
     model.fit(
         train_objectives=[(loader, loss)],
         epochs=1,
         warmup_steps=0,
-        output_path=str(OUTPUT),
+        output_path=str(output),
         show_progress_bar=True,
     )
 
     print(json.dumps({
         "baseModel": MODEL,
         "trainingPairs": len(positives),
-        "output": str(OUTPUT),
-        "data": "synthetic-smoke-only",
+        "output": str(output),
+        "data": dataset.get("name"),
     }, indent=2))
 
 

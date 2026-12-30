@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "training:smoke": ".venv/bin/python training/synthetic_smoke_train.py"
+    "evaluation:validate": "node evaluation/validate.js",
+    "training:smoke": ".venv/bin/python training/synthetic_smoke_train.py",
+    "training:fit": ".venv/bin/python training/synthetic_smoke_train.py"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.4.0"
