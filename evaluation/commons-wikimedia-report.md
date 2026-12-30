@@ -4,6 +4,9 @@
 
 This is a 5-video exploratory corpus, not a statistically reliable benchmark.
 Rights verification is being reviewed separately for the subtitles and source videos.
+The committed corpus incorrectly records its rights as verified and contains
+three incorrect training ranges. Do not use it for training, evaluation, or
+redistribution while its rights and labels remain unresolved.
 It uses:
 
 - 3 public-domain or US-government training videos.

@@ -86,13 +86,12 @@ These metrics alone do not measure user satisfaction or establish statistical si
 
 ## Commons exploratory corpus
 
-The repository includes a 5-video Wikimedia Commons corpus and a
-[feasibility report](commons-wikimedia-report.md). Validate it with:
+The repository includes an exploratory 5-video Wikimedia Commons corpus and a
+[feasibility report](commons-wikimedia-report.md).
 
-```sh
-npm run evaluation:validate -- evaluation/fixtures/commons-wikimedia.json --strict-rights
-```
-
-The corpus is intentionally small and must not be reported as a statistically reliable retrieval benchmark.
-The previously reported run used incorrect training ranges and should not be used for model selection.
-Strict rights validation checks recorded metadata, not legal permission. Source-video and subtitle rights must be checked separately before reuse.
+**Do not use the committed corpus for training, evaluation, or redistribution.**
+Its recorded verified status is incorrect: the source-video and subtitle rights
+have not been independently established. Three training ranges are also
+incorrect. Strict rights validation checks the recorded metadata, not legal
+permission, and can therefore accept that incorrect status. The previously
+reported results are unreliable and must not be used for model selection.
