@@ -7,6 +7,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 ### Fixed
 
 - Avoid treating identical queries or captions as in-batch negatives during contrastive fine-tuning.
+- Reject malformed timestamps and unsearchable queries before Python evaluation.
 
 ### Added
 

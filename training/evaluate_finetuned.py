@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -10,47 +11,68 @@ FIXTURE = Path(__file__).resolve().parent.parent / "evaluation" / "fixtures" / "
 SPLITS = {"train", "validation", "test"}
 
 
+def is_range(value):
+    if not isinstance(value, dict):
+        return False
+    start, end = value.get("start"), value.get("end")
+    try:
+        return (
+            isinstance(start, (int, float)) and not isinstance(start, bool) and math.isfinite(start)
+            and isinstance(end, (int, float)) and not isinstance(end, bool) and math.isfinite(end)
+            and start >= 0 and end > start
+        )
+    except OverflowError:
+        return False
+
+
+def has_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
 def validate_dataset(dataset):
-    if not isinstance(dataset.get("videos"), list) or not isinstance(dataset.get("queries"), list):
-        raise RuntimeError("Dataset must contain videos and queries arrays")
+    if (not isinstance(dataset, dict) or not has_text(dataset.get("name"))
+            or not isinstance(dataset.get("videos"), list)
+            or not isinstance(dataset.get("queries"), list)):
+        raise RuntimeError("Dataset must have a name, videos array, and queries array")
     videos = {}
     for video in dataset["videos"]:
+        if not isinstance(video, dict):
+            raise RuntimeError("Each video must be an object")
         video_id = video.get("id")
-        if not isinstance(video_id, str) or not video_id or video_id in videos:
+        if not has_text(video_id) or video_id in videos:
             raise RuntimeError("Each video must have a unique nonempty ID")
-        if video.get("split") not in SPLITS or not isinstance(video.get("cues"), list) or not video["cues"]:
+        if (not isinstance(video.get("split"), str) or video["split"] not in SPLITS
+                or not isinstance(video.get("cues"), list) or not video["cues"]):
             raise RuntimeError("Each video must have a valid split and nonempty cues")
         previous_start = -1
         for cue in video["cues"]:
-            start = cue.get("start")
-            end = cue.get("end")
-            text = cue.get("text")
-            if (not isinstance(start, (int, float)) or not isinstance(end, (int, float))
-                    or start < previous_start or end <= start
-                    or not isinstance(text, str) or not text.strip()):
+            if (not is_range(cue) or not has_text(cue.get("text"))
+                    or cue["start"] < previous_start):
                 raise RuntimeError("Video cues must be valid, sorted, and nonempty")
-            previous_start = start
+            previous_start = cue["start"]
         videos[video_id] = video
 
     query_ids = set()
     for query in dataset["queries"]:
+        if not isinstance(query, dict):
+            raise RuntimeError("Each query must be an object")
         query_id = query.get("id")
-        if not isinstance(query_id, str) or not query_id or query_id in query_ids:
+        if not has_text(query_id) or query_id in query_ids:
             raise RuntimeError("Each query must have a unique nonempty ID")
         query_ids.add(query_id)
-        video = videos.get(query.get("videoId"))
-        if (not video or query.get("split") not in SPLITS
+        text = query.get("text")
+        if not has_text(text) or not any(char.isalnum() for char in text):
+            raise RuntimeError("Each query must have searchable text")
+        video_id = query.get("videoId")
+        video = videos.get(video_id) if has_text(video_id) else None
+        if (not video or not isinstance(query.get("split"), str) or query["split"] not in SPLITS
                 or video["split"] != query["split"]):
             raise RuntimeError("Each query must reference a video in the same split")
         ranges = query.get("relevantRanges")
         if not isinstance(ranges, list):
             raise RuntimeError("Each query must include relevantRanges")
-        for label in ranges:
-            if (not isinstance(label, dict)
-                    or not isinstance(label.get("start"), (int, float))
-                    or not isinstance(label.get("end"), (int, float))
-                    or label["start"] < 0 or label["end"] <= label["start"]):
-                raise RuntimeError("Relevant ranges must be valid positive durations")
+        if not all(is_range(label) for label in ranges):
+            raise RuntimeError("Relevant ranges must be valid positive durations")
     return videos
 
 

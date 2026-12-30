@@ -1,8 +1,9 @@
 import unittest
+from copy import deepcopy
 
 import numpy as np
 
-from training.evaluate_finetuned import evaluate
+from training.evaluate_finetuned import evaluate, validate_dataset
 
 
 class EvaluationValidationTests(unittest.TestCase):
@@ -28,6 +29,24 @@ class EvaluationValidationTests(unittest.TestCase):
         self.dataset["queries"][0]["split"] = "test"
         with self.assertRaisesRegex(RuntimeError, "same split"):
             evaluate(self.dataset, "test", None)
+
+    def test_rejects_invalid_input_before_model_inference(self):
+        for value in (float("nan"), float("inf"), True, -1):
+            with self.subTest(start=value):
+                data = deepcopy(self.dataset)
+                data["videos"][0]["cues"][0]["start"] = value
+                with self.assertRaisesRegex(RuntimeError, "cues"):
+                    validate_dataset(data)
+        for text in ("", " ! "):
+            with self.subTest(text=text):
+                data = deepcopy(self.dataset)
+                data["queries"][0]["text"] = text
+                with self.assertRaisesRegex(RuntimeError, "searchable text"):
+                    validate_dataset(data)
+        data = deepcopy(self.dataset)
+        data["queries"][0]["relevantRanges"][0]["end"] = float("nan")
+        with self.assertRaisesRegex(RuntimeError, "Relevant ranges"):
+            validate_dataset(data)
 
     def test_pretrained_and_finetuned_use_same_ranking_and_record_model(self):
         class FakeModel:
