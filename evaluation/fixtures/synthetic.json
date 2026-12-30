@@ -7,7 +7,9 @@
       "split": "train",
       "cues": [
         { "start": 0, "end": 4, "text": "A sorting algorithm orders numbers." },
-        { "start": 20, "end": 24, "text": "A loop repeats a set of steps." }
+        { "start": 20, "end": 24, "text": "A loop repeats a set of steps." },
+        { "start": 40, "end": 44, "text": "A stack removes the most recently added item first." },
+        { "start": 60, "end": 64, "text": "A queue processes items in their arrival order." }
       ]
     },
     {
@@ -29,6 +31,9 @@
   ],
   "queries": [
     { "id": "train-1", "videoId": "synthetic-train", "split": "train", "text": "sorting numbers", "relevantRanges": [{ "start": 0, "end": 4 }] },
+    { "id": "train-2", "videoId": "synthetic-train", "split": "train", "text": "repeat instructions", "relevantRanges": [{ "start": 20, "end": 24 }] },
+    { "id": "train-3", "videoId": "synthetic-train", "split": "train", "text": "last item added", "relevantRanges": [{ "start": 40, "end": 44 }] },
+    { "id": "train-4", "videoId": "synthetic-train", "split": "train", "text": "items processed in arrival order", "relevantRanges": [{ "start": 60, "end": 64 }] },
     { "id": "validation-1", "videoId": "synthetic-validation", "split": "validation", "text": "reusable function", "relevantRanges": [{ "start": 20, "end": 24 }] },
     { "id": "validation-2", "videoId": "synthetic-validation", "split": "validation", "text": "where is the ocean", "relevantRanges": [] },
     { "id": "test-1", "videoId": "synthetic-test", "split": "test", "text": "three sides", "relevantRanges": [{ "start": 0, "end": 4 }] },

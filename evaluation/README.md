@@ -22,7 +22,7 @@ python3 -m venv .venv
 npm run training:smoke
 ```
 
-This writes a checkpoint and `training-metadata.json` to `models/synthetic-smoke/`. The metadata records the input dataset fingerprint, model revision, and training configuration; it does not contain caption text. The fixture contains one training pair, so its contrastive loss has no negatives and does not demonstrate learning. It is not a quality result. A future real run requires rights-cleared positive pairs, held-out data, and frozen evaluation labels.
+This writes a checkpoint and `training-metadata.json` to `models/synthetic-smoke/`. The metadata records the input dataset fingerprint, model revision, and training configuration; it does not contain caption text. The synthetic training pairs exercise the contrastive loss, but do not demonstrate real-world quality. A future real run requires rights-cleared positive pairs, held-out data, and frozen evaluation labels.
 
 Real datasets must include top-level rights provenance:
 

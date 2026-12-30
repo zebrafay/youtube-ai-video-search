@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 from unittest.mock import patch
 
+import torch
 from sentence_transformers import SentenceTransformer
 from sentence_transformers.sentence_transformer.modules import BoW, Dense
 
@@ -43,6 +44,21 @@ class ContrastiveBatchTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "same split"):
                     main()
                 model.assert_not_called()
+
+    def test_training_updates_weights_with_distinct_pairs(self):
+        pairs = [("alpha", "first"), ("beta", "second"),
+                 ("gamma", "third"), ("delta", "fourth")]
+        torch.manual_seed(42)
+        model = SentenceTransformer(modules=[
+            BoW(vocab=["alpha", "beta", "gamma", "delta", "first", "second", "third", "fourth"]),
+            Dense(in_features=8, out_features=4),
+        ], device="cpu")
+        before = [parameter.detach().clone() for parameter in model.parameters()]
+        with tempfile.TemporaryDirectory() as output:
+            result = create_trainer(model, pairs, output).train()
+        self.assertGreater(result.training_loss, 0)
+        self.assertTrue(any(not torch.equal(old.cpu(), new.detach().cpu())
+                            for old, new in zip(before, model.parameters())))
 
     def test_training_metadata_records_dataset_and_configuration(self):
         data = {
