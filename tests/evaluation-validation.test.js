@@ -26,7 +26,10 @@ function validDataset() {
 
 test("requires verified rights and one video in every split", () => {
   const dataset = validDataset();
-  assert.deepEqual(validateRightsAndSplits(dataset, true), { train: 1, validation: 1, test: 1 });
+  assert.deepEqual(validateRightsAndSplits(dataset, true), {
+    videos: { train: 1, validation: 1, test: 1 },
+    queries: { train: 1, validation: 1, test: 1 }
+  });
 
   const missingRights = { ...dataset, rights: undefined };
   assert.throws(() => validateRightsAndSplits(missingRights, true), /Strict rights validation/);
@@ -34,4 +37,7 @@ test("requires verified rights and one video in every split", () => {
   const missingTest = { ...dataset, videos: dataset.videos.filter(video => video.split !== "test"),
     queries: dataset.queries.filter(query => query.split !== "test") };
   assert.throws(() => validateRightsAndSplits(missingTest, true), /test video/);
+
+  const missingTestQuery = { ...dataset, queries: dataset.queries.filter(query => query.split !== "test") };
+  assert.throws(() => validateRightsAndSplits(missingTestQuery, true), /test query/);
 });

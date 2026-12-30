@@ -13,6 +13,11 @@ export function validateRightsAndSplits(dataset, strictRights = false) {
   for (const split of Object.keys(counts)) {
     if (!counts[split]) throw new Error(`Dataset must contain at least one ${split} video.`);
   }
+  const queryCounts = { train: 0, validation: 0, test: 0 };
+  for (const query of dataset.queries) queryCounts[query.split]++;
+  for (const split of Object.keys(queryCounts)) {
+    if (!queryCounts[split]) throw new Error(`Dataset must contain at least one ${split} query.`);
+  }
   if (strictRights) {
     const rights = dataset.rights;
     if (!rights || rights.status !== "verified"
@@ -21,7 +26,7 @@ export function validateRightsAndSplits(dataset, strictRights = false) {
       throw new Error("Strict rights validation requires verified source, license, and permittedUse.");
     }
   }
-  return counts;
+  return { videos: counts, queries: queryCounts };
 }
 
 async function main() {
@@ -34,14 +39,11 @@ async function main() {
   const strictRights = flags.includes("--strict-rights");
   const counts = validateRightsAndSplits(dataset, strictRights);
 
-  const queryCounts = { train: 0, validation: 0, test: 0 };
-  for (const query of dataset.queries) queryCounts[query.split]++;
-
   console.log(JSON.stringify({
     name: dataset.name,
     rightsVerified: strictRights,
-    videos: counts,
-    queries: queryCounts
+    videos: counts.videos,
+    queries: counts.queries
   }, null, 2));
 }
 

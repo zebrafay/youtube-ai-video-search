@@ -6,8 +6,10 @@
   "scripts": {
     "test": "node --test",
     "evaluation:validate": "node evaluation/validate.js",
+    "evaluation:compare": "node evaluation/compare.js",
     "training:smoke": ".venv/bin/python training/synthetic_smoke_train.py",
-    "training:fit": ".venv/bin/python training/synthetic_smoke_train.py"
+    "training:fit": ".venv/bin/python training/synthetic_smoke_train.py",
+    "evaluation:fine-tuned": ".venv/bin/python training/evaluate_finetuned.py"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.4.0"

@@ -14,13 +14,16 @@ OUTPUT = Path("models/synthetic-smoke")
 
 def main():
     parser = argparse.ArgumentParser(description="Fine-tune all-MiniLM on query/caption positives")
-    parser.add_argument("dataset", nargs="?", default=str(FIXTURE))
+    parser.add_argument("dataset", nargs="?")
+    parser.add_argument("--dataset", dest="dataset_option")
     parser.add_argument("--output", default=str(OUTPUT))
     args = parser.parse_args()
 
-    dataset_path = Path(args.dataset)
+    dataset_path = Path(args.dataset_option or args.dataset or FIXTURE)
+    resolved_dataset = dataset_path.resolve()
     dataset = json.loads(dataset_path.read_text())
-    is_synthetic = dataset.get("name") == "synthetic-smoke-only"
+    is_synthetic = (resolved_dataset == FIXTURE.resolve()
+                    and dataset.get("name") == "synthetic-smoke-only")
     if not is_synthetic:
         rights = dataset.get("rights")
         if not isinstance(rights, dict) or rights.get("status") != "verified":

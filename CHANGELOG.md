@@ -10,6 +10,7 @@ Notable project changes are recorded here. Entries under **Unreleased** have bee
 - A local pretrained semantic-model evaluation baseline using the same caption windows; no fine-tuning is claimed.
 - A reproducible local fine-tuning smoke test that saves a synthetic checkpoint; it is not a real retrieval benchmark.
 - Rights-provenance gating and dataset-aware fine-tuning arguments for future permitted training runs.
+- A held-out comparison runner for keyword, pretrained, and local fine-tuned systems.
 - Product brief, milestone roadmap, search requirements, evaluation plan, and product operating process.
 - Contribution and commit conventions, plus a pull request template.
 

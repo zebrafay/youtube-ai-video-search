@@ -50,6 +50,14 @@ npm run evaluation:validate -- evaluation/fixtures/synthetic.json
 npm run evaluation:validate -- path/to/dataset.json --strict-rights
 ```
 
+Compare candidate systems on a frozen split:
+
+```sh
+npm run evaluation:compare -- path/to/dataset.json validation keyword
+npm run evaluation:compare -- path/to/dataset.json validation pretrained
+npm run evaluation:fine-tuned -- path/to/dataset.json validation models/held-out-run
+```
+
 The first run downloads and caches the quantized [Xenova ONNX conversion](https://huggingface.co/Xenova/all-MiniLM-L6-v2) of `sentence-transformers/all-MiniLM-L6-v2` from Hugging Face. Inference runs locally. The model revision and q8 precision are fixed in the script and included in its output. Check model and data licenses before use. This is a **pretrained baseline**, not a model fine-tuned by this project.
 
 Replace the fixture with rights-cleared, labeled data to measure actual performance. Review the [product evaluation plan](../docs/product/search-evaluation.md) before creating a real test set. Do not commit private or restricted video captions.
