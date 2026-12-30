@@ -37,6 +37,10 @@ Real datasets must include top-level rights provenance:
 }
 ```
 
+For real datasets, training and comparison require `status: "verified"` and
+nonblank string values for all three provenance fields. This is a metadata
+check, not verification of the underlying rights or permission.
+
 The fine-tuning command accepts a rights-cleared dataset and a local output directory:
 
 ```sh

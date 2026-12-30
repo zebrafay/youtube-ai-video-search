@@ -6,6 +6,14 @@ function hasText(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+export function validateRights(rights) {
+  if (!rights || rights.status !== "verified"
+    || !hasText(rights.source) || !hasText(rights.license)
+    || !hasText(rights.permittedUse)) {
+    throw new Error("Strict rights validation requires verified source, license, and permittedUse.");
+  }
+}
+
 export function validateRightsAndSplits(dataset, strictRights = false) {
   validateDataset(dataset);
   const counts = { train: 0, validation: 0, test: 0 };
@@ -18,14 +26,7 @@ export function validateRightsAndSplits(dataset, strictRights = false) {
   for (const split of Object.keys(queryCounts)) {
     if (!queryCounts[split]) throw new Error(`Dataset must contain at least one ${split} query.`);
   }
-  if (strictRights) {
-    const rights = dataset.rights;
-    if (!rights || rights.status !== "verified"
-      || !hasText(rights.source) || !hasText(rights.license)
-      || !hasText(rights.permittedUse)) {
-      throw new Error("Strict rights validation requires verified source, license, and permittedUse.");
-    }
-  }
+  if (strictRights) validateRights(dataset.rights);
   return { videos: counts, queries: queryCounts };
 }
 

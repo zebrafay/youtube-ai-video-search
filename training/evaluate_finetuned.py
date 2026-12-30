@@ -29,6 +29,12 @@ def has_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def validate_rights(rights):
+    if (not isinstance(rights, dict) or rights.get("status") != "verified"
+            or not all(has_text(rights.get(field)) for field in ("source", "license", "permittedUse"))):
+        raise RuntimeError("Rights provenance requires verified source, license, and permittedUse")
+
+
 def validate_dataset(dataset):
     if (not isinstance(dataset, dict) or not has_text(dataset.get("name"))
             or not isinstance(dataset.get("videos"), list)
@@ -173,11 +179,7 @@ def main():
     is_synthetic_fixture = (dataset_path == FIXTURE
                             and dataset.get("name") == "synthetic-smoke-only")
     if not is_synthetic_fixture:
-        rights = dataset.get("rights")
-        if (not rights or rights.get("status") != "verified"
-                or not rights.get("source") or not rights.get("license")
-                or not rights.get("permittedUse")):
-            raise RuntimeError("Fine-tuned evaluation requires complete verified rights provenance")
+        validate_rights(dataset.get("rights"))
     model = SentenceTransformer(args.model, revision=args.revision).float()
     print(json.dumps(evaluate(
         dataset, args.split, model, system=args.system,

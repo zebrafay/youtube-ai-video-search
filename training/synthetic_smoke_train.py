@@ -9,9 +9,9 @@ from sentence_transformers.sentence_transformer import losses
 from sentence_transformers.sentence_transformer.training_args import BatchSamplers
 
 if __package__:
-    from .evaluate_finetuned import validate_dataset
+    from .evaluate_finetuned import validate_dataset, validate_rights
 else:
-    from evaluate_finetuned import validate_dataset
+    from evaluate_finetuned import validate_dataset, validate_rights
 
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -60,11 +60,7 @@ def main():
     is_synthetic = (resolved_dataset == FIXTURE.resolve()
                     and dataset.get("name") == "synthetic-smoke-only")
     if not is_synthetic:
-        rights = dataset.get("rights")
-        if not isinstance(rights, dict) or rights.get("status") != "verified":
-            raise RuntimeError("Real training data must have verified rights provenance")
-        if not rights.get("license") or not rights.get("source") or not rights.get("permittedUse"):
-            raise RuntimeError("Rights provenance must include source, license, and permittedUse")
+        validate_rights(dataset.get("rights"))
 
     videos = validate_dataset(dataset)
     positives = []

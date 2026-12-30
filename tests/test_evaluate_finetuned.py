@@ -1,9 +1,13 @@
 import unittest
 from copy import deepcopy
+from pathlib import Path
+import json
+import tempfile
+from unittest.mock import patch
 
 import numpy as np
 
-from training.evaluate_finetuned import evaluate, validate_dataset
+from training.evaluate_finetuned import evaluate, main, validate_dataset, validate_rights
 
 
 class EvaluationValidationTests(unittest.TestCase):
@@ -24,6 +28,28 @@ class EvaluationValidationTests(unittest.TestCase):
     def test_rejects_empty_split_before_model_inference(self):
         with self.assertRaisesRegex(ValueError, "No queries in the test split"):
             evaluate(self.dataset, "test", None)
+
+    def test_rights_metadata_requires_nonblank_strings(self):
+        rights = {"status": "verified", "source": "creator", "license": "license", "permittedUse": "evaluation"}
+        validate_rights(rights)
+        for field in ("source", "license", "permittedUse"):
+            for value in (" ", 42, {"value": "test"}):
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(RuntimeError, "Rights provenance"):
+                        validate_rights({**rights, field: value})
+
+    def test_evaluation_rejects_malformed_rights_before_loading_model(self):
+        self.dataset["rights"] = {
+            "status": "verified", "source": " ", "license": "license", "permittedUse": "evaluation"
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dataset.json"
+            path.write_text(json.dumps(self.dataset))
+            with patch("sys.argv", ["evaluate", str(path), "train", "model"]), \
+                    patch("training.evaluate_finetuned.SentenceTransformer") as model:
+                with self.assertRaisesRegex(RuntimeError, "Rights provenance"):
+                    main()
+                model.assert_not_called()
 
     def test_rejects_query_video_split_mismatch(self):
         self.dataset["queries"][0]["split"] = "test"

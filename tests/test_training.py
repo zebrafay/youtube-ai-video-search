@@ -13,6 +13,20 @@ from training.synthetic_smoke_train import create_trainer, main
 
 
 class ContrastiveBatchTests(unittest.TestCase):
+    def test_training_rejects_malformed_rights_before_loading_model(self):
+        data = {
+            "name": "local-test",
+            "rights": {"status": "verified", "source": "creator", "license": 42, "permittedUse": "training"},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dataset.json"
+            path.write_text(json.dumps(data))
+            with patch("sys.argv", ["train", "--dataset", str(path)]), \
+                    patch("training.synthetic_smoke_train.SentenceTransformer") as model:
+                with self.assertRaisesRegex(RuntimeError, "Rights provenance"):
+                    main()
+                model.assert_not_called()
+
     def test_batches_do_not_treat_duplicate_queries_as_negatives(self):
         pairs = [("query", "first"), ("query", "second"), ("other", "third")]
         model = SentenceTransformer(modules=[

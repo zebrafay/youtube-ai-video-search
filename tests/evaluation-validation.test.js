@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { validateRightsAndSplits } from "../evaluation/validate.js";
 
 function validDataset() {
@@ -34,10 +38,31 @@ test("requires verified rights and one video in every split", () => {
   const missingRights = { ...dataset, rights: undefined };
   assert.throws(() => validateRightsAndSplits(missingRights, true), /Strict rights validation/);
 
+  for (const field of ["source", "license", "permittedUse"]) {
+    for (const value of [" ", 42, {}]) {
+      const rights = { ...dataset.rights, [field]: value };
+      assert.throws(() => validateRightsAndSplits({ ...dataset, rights }, true), /Strict rights validation/);
+    }
+  }
+
   const missingTest = { ...dataset, videos: dataset.videos.filter(video => video.split !== "test"),
     queries: dataset.queries.filter(query => query.split !== "test") };
   assert.throws(() => validateRightsAndSplits(missingTest, true), /test video/);
 
   const missingTestQuery = { ...dataset, queries: dataset.queries.filter(query => query.split !== "test") };
   assert.throws(() => validateRightsAndSplits(missingTestQuery, true), /test query/);
+});
+
+test("comparison rejects malformed rights metadata before ranking", t => {
+  const dir = mkdtempSync(join(tmpdir(), "evaluation-rights-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "dataset.json");
+  const dataset = validDataset();
+  dataset.rights.source = " ";
+  writeFileSync(path, JSON.stringify(dataset));
+  const result = spawnSync(process.execPath, ["evaluation/compare.js", path, "test", "keyword"], {
+    encoding: "utf8"
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /verified source, license, and permittedUse/);
 });

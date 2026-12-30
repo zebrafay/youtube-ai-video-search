@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { pipeline } from "@huggingface/transformers";
 import { searchCaptions, captionWindows, selectDistinctWindows } from "../extension/search.js";
 import { evaluateRankings, validateDataset } from "./metrics.js";
+import { validateRights } from "./validate.js";
 
 const PRETRAINED_MODEL = "Xenova/all-MiniLM-L6-v2";
 const PRETRAINED_REVISION = "751bff37182d3f1213fa05d7196b954e230abad9";
@@ -51,13 +52,7 @@ async function main() {
   }
 
   const dataset = JSON.parse(await readFile(path, "utf8"));
-  if (!isSyntheticFixture(path, dataset)) {
-    const rights = dataset.rights;
-    if (!rights || rights.status !== "verified"
-      || !rights.source || !rights.license || !rights.permittedUse) {
-      throw new Error("Real dataset comparison requires verified rights provenance.");
-    }
-  }
+  if (!isSyntheticFixture(path, dataset)) validateRights(dataset.rights);
   const started = process.hrtime.bigint();
   let rankings;
   let metadata;
