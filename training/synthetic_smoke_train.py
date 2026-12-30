@@ -7,6 +7,11 @@ from sentence_transformers import SentenceTransformer, SentenceTransformerTraine
 from sentence_transformers.sentence_transformer import losses
 from sentence_transformers.sentence_transformer.training_args import BatchSamplers
 
+if __package__:
+    from .evaluate_finetuned import validate_dataset
+else:
+    from evaluate_finetuned import validate_dataset
+
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
@@ -55,8 +60,9 @@ def main():
         if not rights.get("license") or not rights.get("source") or not rights.get("permittedUse"):
             raise RuntimeError("Rights provenance must include source, license, and permittedUse")
 
+    videos = validate_dataset(dataset)
     positives = []
-    for video in dataset["videos"]:
+    for video in videos.values():
         if video["split"] != "train":
             continue
         for query in dataset["queries"]:

@@ -1,10 +1,13 @@
 import tempfile
 import unittest
+import json
+from pathlib import Path
+from unittest.mock import patch
 
 from sentence_transformers import SentenceTransformer
 from sentence_transformers.sentence_transformer.modules import BoW, Dense
 
-from training.synthetic_smoke_train import create_trainer
+from training.synthetic_smoke_train import create_trainer, main
 
 
 class ContrastiveBatchTests(unittest.TestCase):
@@ -22,6 +25,23 @@ class ContrastiveBatchTests(unittest.TestCase):
         for batch in batches:
             texts = [text for index in batch for text in pairs[index]]
             self.assertEqual(len(texts), len(set(texts)))
+
+    def test_training_rejects_split_leakage_before_model_loading(self):
+        data = {
+            "name": "local-test",
+            "rights": {"status": "verified", "source": "test", "license": "test", "permittedUse": "test"},
+            "videos": [{"id": "v", "split": "test", "cues": [{"start": 0, "end": 1, "text": "cue"}]}],
+            "queries": [{"id": "q", "videoId": "v", "split": "train", "text": "question",
+                         "relevantRanges": [{"start": 0, "end": 1}]}],
+        }
+        with tempfile.TemporaryDirectory() as output:
+            path = Path(output) / "dataset.json"
+            path.write_text(json.dumps(data))
+            with patch("sys.argv", ["train", "--dataset", str(path)]), \
+                    patch("training.synthetic_smoke_train.SentenceTransformer") as model:
+                with self.assertRaisesRegex(RuntimeError, "same split"):
+                    main()
+                model.assert_not_called()
 
 
 if __name__ == "__main__":
