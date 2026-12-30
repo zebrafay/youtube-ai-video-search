@@ -59,28 +59,41 @@ function words(value) {
   return value.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-export function searchCaptions(cues, query, limit = 10) {
-  const terms = [...new Set(words(query))];
-  if (!terms.length) return [];
-  const candidates = cues.map((cue, index) => {
+export function captionWindows(cues) {
+  return cues.map((cue, index) => {
     const window = [cue];
     for (let next = index + 1; next < Math.min(index + 3, cues.length); next++) {
       if (cues[next].start - window[window.length - 1].end > 3) break;
       window.push(cues[next]);
     }
-    const text = window.map(item => item.text).join(" ");
-    const tokens = words(text);
-    const matched = terms.filter(term => tokens.includes(term)).length;
-    const score = matched / terms.length;
-    return { start: cue.start, end: Math.max(...window.map(item => item.end)), text, score, matched };
-  }).filter(item => item.matched > 0);
-  candidates.sort((a, b) => b.score - a.score || a.start - b.start);
+    return {
+      start: cue.start,
+      end: Math.max(...window.map(item => item.end)),
+      text: window.map(item => item.text).join(" ")
+    };
+  });
+}
+
+export function selectDistinctWindows(candidates, limit) {
   const results = [];
   for (const candidate of candidates) {
     if (results.every(result => Math.abs(result.start - candidate.start) >= 10)) results.push(candidate);
     if (results.length >= limit) break;
   }
   return results;
+}
+
+export function searchCaptions(cues, query, limit = 10) {
+  const terms = [...new Set(words(query))];
+  if (!terms.length) return [];
+  const candidates = captionWindows(cues).map(window => {
+    const tokens = words(window.text);
+    const matched = terms.filter(term => tokens.includes(term)).length;
+    const score = matched / terms.length;
+    return { ...window, score, matched };
+  }).filter(item => item.matched > 0);
+  candidates.sort((a, b) => b.score - a.score || a.start - b.start);
+  return selectDistinctWindows(candidates, limit);
 }
 
 export function formatTime(value) {
