@@ -89,4 +89,4 @@ npm run evaluation:validate -- evaluation/fixtures/commons-wikimedia.json --stri
 
 The corpus is intentionally small and must not be reported as a statistically reliable retrieval benchmark.
 The previously reported run used incorrect training ranges and should not be used for model selection.
-Strict rights validation currently fails because source-video and subtitle rights must be checked separately before reuse.
+Strict rights validation checks recorded metadata, not legal permission. Source-video and subtitle rights must be checked separately before reuse.
