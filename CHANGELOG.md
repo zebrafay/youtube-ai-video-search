@@ -1,0 +1,22 @@
+# Changelog
+
+Notable project changes are recorded here. Entries under **Unreleased** have been committed but are not part of a tagged release. The product roadmap is tracked separately in the [product workspace](docs/product/README.md).
+
+## Unreleased
+
+### Added
+
+- Product brief, milestone roadmap, search requirements, evaluation plan, and product operating process.
+- Contribution and commit conventions, plus a pull request template.
+
+## Initial project baseline — 2026-12-30
+
+This records the initial implementation, not a tagged release.
+
+### Added
+
+- Mobile-first website for keyword search over user-supplied VTT or SRT captions.
+- Timestamp links to YouTube and an unpacked Chrome extension that passes the active video URL to the website.
+- Automated tests for URL validation, caption parsing, search ranking, and timestamp formatting.
+
+The initial implementation does not include automatic caption retrieval, semantic search, or model training.

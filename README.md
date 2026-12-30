@@ -48,3 +48,8 @@ Caption text and searches are processed in the browser and are not sent to an ap
 ## Product planning
 
 The [product workspace](docs/product/README.md) contains the product brief, roadmap, first-release requirements, experiment plan, and working process. Its targets and assumptions are proposals, not measured results.
+
+## Project updates and contributions
+
+- [Changelog](CHANGELOG.md): notable changes and the initial project baseline.
+- [Contributing guide](CONTRIBUTING.md): development workflow, commit conventions, and review checklist.
